@@ -6,7 +6,11 @@ source_root=$(CDPATH= cd -- "$1" && pwd)
 # Use the development image by default; CI can also test the oldest supported host.
 manyfold_image=${MANYFOLD_TEST_IMAGE:-$(sed -n '1s/^FROM //p' "$plugin_root/Dockerfile")}
 
+# Manyfold checks that sync and image URLs resolve to public addresses.
+# Give the fixtures a static address while the container stays offline.
 docker run --rm --pull=missing --network none \
+  --add-host www.myminifactory.com:93.184.216.34 \
+  --add-host example.invalid:93.184.216.34 \
   --entrypoint /plugins/manyfold_myminifactory/test/run \
   --mount "type=bind,source=$source_root,target=/plugins/manyfold_myminifactory,readonly" \
   --mount "type=bind,source=$plugin_root/test,target=/plugins/manyfold_myminifactory/test,readonly" \
