@@ -82,7 +82,7 @@ Tests use the pinned development image by default. CI runs the source and packag
 MANYFOLD_TEST_IMAGE=manyfold3d/manyfold-solo:0.146.0 bin/test
 ```
 
-Release tooling tests require Node 24.15 or newer:
+Release tooling tests require Node 26.13 or newer:
 
 ```sh
 npm ci --ignore-scripts
