@@ -170,6 +170,8 @@ class MyMiniFactoryPluginTest < Minitest::Test
       {"items" => [model_entry(5002)]},
       [model_entry(5002), model_entry(5003, name: "   ")],
       [model_entry(5002), model_entry(5003).merge("id" => "object-9999")],
+      [model_entry(5002).except("tags")],
+      [model_entry(5002).merge("tags" => false)],
       [model_entry(5002).merge("tags" => ["example", 123])],
       [model_entry(5002).merge("source" => nil)],
       [model_entry(5002).merge("creatorId" => "not-an-id")],
@@ -222,6 +224,24 @@ class MyMiniFactoryPluginTest < Minitest::Test
     assert_equal ["TRIBE"], refreshed_model.sources
     assert_equal Time.utc(2025, 2, 1, 12), refreshed_model.library_added_at
     assert_status_summary(session, 2, SiteSettings.find_by!(var: IMPORT_KEY).updated_at)
+  end
+
+  def test_import_accepts_null_tags_and_keeps_tags_from_duplicate_entries
+    session = browser(@users.first)
+    json = JSON.generate([
+      model_entry(7001, source: "DOWNLOAD").merge("tags" => nil),
+      model_entry(7002, source: "TRIBE"),
+      model_entry(7002, source: "DOWNLOAD").merge("tags" => nil)
+    ])
+
+    post_json(session, json, import_form(session))
+    assert_equal 303, session.response.status
+    assert_equal json, saved_json
+    assert_equal 2, library_models.count
+    assert_equal [], library_models.find_by!(myminifactory_id: 7001).tags
+    merged = library_models.find_by!(myminifactory_id: 7002)
+    assert_equal ["example", "test"], merged.tags
+    assert_equal ["TRIBE", "DOWNLOAD"], merged.sources
   end
 
   def test_import_preserves_milliseconds_and_accepts_null_optional_fields

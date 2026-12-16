@@ -30,7 +30,7 @@ module ManyfoldMyminifactory
         attributes = {
           myminifactory_id: id,
           name: text!(preview["name"], 225),
-          tags: tags!(preview["tags"]),
+          tags: tags!(preview.fetch("tags") { invalid! }),
           sources: [source],
           source_created_at: timestamp!(preview["createdAt"]),
           source_updated_at: timestamp!(preview["updatedAt"]),
@@ -100,6 +100,7 @@ module ManyfoldMyminifactory
     private_class_method :optional_text!
 
     def self.tags!(value)
+      return [] if value.nil?
       invalid! unless value.is_a?(Array) && value.length <= 128
       value.map { |tag| text!(tag, 128) }.uniq
     end
